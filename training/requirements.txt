@@ -1,0 +1,17 @@
+monai>=1.4,<1.7
+nibabel>=5.2
+h5py>=3.10
+numpy>=1.26
+pandas>=2.2
+scipy>=1.12
+scikit-image>=0.23
+scikit-learn>=1.4
+PyYAML>=6.0
+Pillow>=10.2
+matplotlib>=3.8
+plotly>=5.20
+tqdm>=4.66
+SimpleITK>=2.3
+kaggle>=1.6
+awscli>=1.32
+pytest>=8.0

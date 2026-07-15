@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+data/
+runs/
+*.pt
+*.pth
+*.tar
+*.zip
+*.nii
+*.nii.gz
+*.h5
+*.npz
+kaggle.json

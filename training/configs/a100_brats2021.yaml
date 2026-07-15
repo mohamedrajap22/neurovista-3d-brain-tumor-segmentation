@@ -1,0 +1,50 @@
+seed: 42
+require_a100: true
+minimum_vram_gb: 35.0
+evaluation_minimum_vram_gb: 12.0
+
+manifest_path: /content/brain_tumor_workspace_brats2021/prepared/manifest.csv
+output_dir: /content/drive/MyDrive/brain_tumor_3d_attention_unet/runs/msd_brats2021_a100
+
+# A100 40 GB profile. Spatial order is D,H,W.
+patch_size: [96, 128, 128]
+batch_size: 2
+gradient_accumulation_steps: 1
+samples_per_epoch: 1000
+num_workers: 8
+cache_items_per_worker: 4
+
+base_channels: 24
+dropout: 0.10
+precision: bf16
+learning_rate: 0.0002
+weight_decay: 0.00001
+warmup_epochs: 5
+epochs: 220
+ema_decay: 0.999
+gradient_clip_norm: 12.0
+
+positive_patch_fraction: 0.85
+modality_dropout_probability: 0.05
+
+# Full-volume validation is expensive on the larger 2021 cohort. During
+# training we use a deterministic mixed-source subset; final evaluation
+# calibrates on the complete validation split and tests on the untouched test.
+validate_every: 5
+maximum_validation_cases: 96
+sliding_window_overlap: 0.50
+sliding_window_batch_size: 2
+validation_thresholds: [0.30, 0.35, 0.40, 0.45, 0.50, 0.55, 0.60, 0.65]
+calibrate_on_full_validation: true
+minimum_component_voxels: 64
+minimum_improvement: 0.0001
+early_stopping_patience: 60
+
+# Checkpoint safety: last.pt is written after every epoch, and rotating
+# periodic checkpoints are written to Google Drive every five epochs.
+save_periodic_every: 5
+keep_periodic_checkpoints: 3
+
+target_dice: 0.92
+target_consecutive_validations: 3
+stop_when_target_is_stable: false

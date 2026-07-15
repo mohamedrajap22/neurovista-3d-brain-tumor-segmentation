@@ -1,0 +1,5 @@
+*.onnx binary
+*.ipynb linguist-language=Jupyter Notebook
+workstation/frontend/dist/** linguist-generated=true
+*.bat text eol=crlf
+*.sh text eol=lf

@@ -1,0 +1,55 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# JavaScript / TypeScript
+node_modules/
+*.tsbuildinfo
+
+# Local application state and medical inputs
+data/
+workstation/data/
+*.db
+*.db-shm
+*.db-wal
+
+# Training datasets and outputs
+datasets/
+prepared/
+runs/
+checkpoints/
+outputs/
+*.pt
+*.pth
+*.ckpt
+*.tar
+*.tar.gz
+*.zip
+*.nii
+*.nii.gz
+*.h5
+*.hdf5
+*.npz
+kaggle.json
+
+# Notebook and editor artifacts
+.ipynb_checkpoints/
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# The production frontend is intentionally included so the workstation can
+# run immediately after installing Python dependencies.
+!workstation/frontend/dist/
+!workstation/frontend/dist/**
