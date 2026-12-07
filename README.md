@@ -1,132 +1,174 @@
-# NeuroVista 3D Brain Tumor Segmentation
+# NeuroVista
 
-An end-to-end graduation project for **binary whole-tumour segmentation from multimodal 3D brain MRI**. The repository combines the research pipeline used to prepare data, train and evaluate a residual 3D Attention U-Net with a local clinical workstation that serves the exported model through ONNX Runtime on CPU.
+**3D brain tumour segmentation and interactive MRI visualization**
 
-> **Research use only:** NeuroVista is an educational prototype. It is not a medical device, does not provide a diagnosis, and must not be used for autonomous clinical decisions.
+Graduation research project · Residual 3D Attention U-Net · CPU-based deployment
 
-## Final graduation software — v1.0
+[![Release](https://img.shields.io/badge/release-v1.0-blue)](https://github.com/mohamedrajap22/neurovista-3d-brain-tumor-segmentation/releases/tag/v1.0)
+[![Python](https://img.shields.io/badge/Python-3.11%2B-3776AB)](workstation/backend/requirements.txt)
+[![Frontend](https://img.shields.io/badge/frontend-React%20%2B%20TypeScript-3178C6)](workstation/frontend/)
+[![Inference](https://img.shields.io/badge/inference-ONNX%20Runtime-5865F2)](workstation/MODEL_CARD.md)
+[![Research](https://img.shields.io/badge/use-educational%20research-lightgrey)](#scope-and-limitations)
 
-**[Download the complete NeuroVista software release](https://github.com/mohamedrajap22/neurovista-3d-brain-tumor-segmentation/releases/tag/v1.0)**
+[Download software](#download) · [Features](#features) · [Architecture](#architecture) · [Results](#reported-results) · [Getting started](#getting-started) · [Documentation](#documentation)
 
-Under **Assets**, select `Graduation_project_Source_Code.zip` (approximately 383 MB). This is the submitted full software archive, including the website, training source code, original experiment notebook, trained ONNX model and PyTorch checkpoint. The automatically generated GitHub source archives are repository snapshots, not the full submission package.
+NeuroVista combines a deep learning research pipeline with a local MRI review workstation. It segments the whole tumour from four aligned MRI modalities, then presents predictions through orthogonal slice views, interactive 3D rendering and case reports.
 
-For assessment and reproduction, use the attached software ZIP as the authoritative final package. The training, workstation and original notebook files have been synchronized with the final archive and verified byte-for-byte (101 files). Installed dependencies, local databases, generated frontend builds and the large PyTorch checkpoint are excluded from the source tree. The complete archive remains available as a Release asset. Extract the archive, then follow the installation instructions in the website and training packages. The graduation report is submitted separately and is not included here.
+> **Research prototype only.** NeuroVista is not an approved medical device and does not provide a diagnosis. Predictions require qualified review.
 
-## Project components
+## Download
 
-| Component | Purpose | Main technologies |
-|---|---|---|
-| [`training/`](training/) | Data preparation, duplicate control, training, evaluation, reconstruction, inference and ONNX export | Python, PyTorch, MONAI, NiBabel |
-| [`notebooks/`](notebooks/) | Complete experiment record, including setup, dataset download, training recovery, evaluation and ONNX verification | Google Colab, Kaggle API, Google Drive |
-| [`workstation/`](workstation/) | Role-based MRI upload, CPU inference, 2D/3D review, reports, history and audit logs | FastAPI, React, TypeScript, Three.js, SQLite, ONNX Runtime |
-| [`docs/`](docs/) | Dataset, reproducibility and repository guidance | Markdown |
+| Package | Contents |
+| --- | --- |
+| **[Complete graduation software (v1.0)](https://github.com/mohamedrajap22/neurovista-3d-brain-tumor-segmentation/releases/tag/v1.0)** | Original website, training package, experiment notebook, ONNX model and PyTorch checkpoint |
+| [Browse source on main](https://github.com/mohamedrajap22/neurovista-3d-brain-tumor-segmentation/tree/main) | Synchronized source, configuration, tests and deployment model |
 
-## End-to-end workflow
+**[Download complete ZIP directly](https://github.com/mohamedrajap22/neurovista-3d-brain-tumor-segmentation/releases/download/v1.0/Graduation_project_Source_Code.zip)** · 401,542,080 bytes (~383 MiB)
 
-```mermaid
-flowchart TD
-    A["BraTS 2021 + MSD Task01"] --> B["Canonical preprocessing"]
-    B --> C["3D Attention U-Net training"]
-    C --> D["Held-out evaluation"]
-    D --> E["ONNX export"]
-    E --> F["FastAPI CPU inference"]
-    F --> G["2D/3D clinical review"]
+Choose `Graduation_project_Source_Code.zip` under Release assets, not GitHub's automatically generated source ZIP. The graduation report is submitted separately.
+
+The source synchronization verified 101 selected files against the original archive. Dependencies, local databases, generated frontend builds and the large training checkpoint are excluded from the main source tree. The original full archive remains unchanged.
+
+<details>
+<summary>Archive integrity (SHA-256)</summary>
+
+```text
+5a4292fb8b484b60a4d25e4c2fda5423d557bf07db0dafbac2aee44f446bd4a4
 ```
 
-The locked model contract is:
+</details>
 
-- Input tensor: `[N, 4, D, H, W]`
-- Channel order: `T1, T1CE, T2, FLAIR`
-- Deployment patch: `[96, 128, 128]` in `D,H,W` order
-- Output: one binary whole-tumour logit channel
-- Activation: sigmoid
-- Segmentation threshold: `0.65`
-- Export: ONNX opset 18
+## Features
 
-## Reported experiment results
+| Research pipeline | Local review workstation |
+| --- | --- |
+| Multimodal MRI preprocessing | Professional V5 interface with light/dark themes |
+| Residual 3D Attention U-Net | Role-based authentication |
+| Attention-gated skips and deep supervision | Axial, coronal and sagittal review |
+| Patient-level evaluation and ONNX export | MRI, probability, mask and overlay modes |
+| Sliding-window inference and mask cleanup | Interactive 3D visualization, case history and reports |
 
-The supplied experiment notebook and model metadata record the following held-out results:
+## Architecture
 
-| Metric | Reported value |
-|---|---:|
-| Best validation Dice | 0.915385 |
-| Test Dice | 0.9348 |
-| Test Dice 95% CI | 0.9250–0.9437 |
-| Test IoU | 0.8823 |
-| Test sensitivity | 0.9427 |
-| Test specificity | 0.9988 |
-| Test cases | 155 |
+```mermaid
+flowchart LR
+    subgraph Research
+        A["BraTS 2021 + MSD Task01"] --> B["Data preparation"]
+        B --> C["3D Attention U-Net"]
+        C --> D["Held-out evaluation"]
+        C --> E["ONNX export"]
+    end
+    subgraph Workstation
+        F["Four aligned MRI volumes"] --> G["Preprocessing"]
+        G --> H["CPU inference"]
+        E --> H
+        H --> I["Mask postprocessing"]
+        I --> J["2D / 3D review"]
+        J --> K["Case history / reports"]
+    end
+```
 
-These values are preserved from the submitted experiment artifacts. They have not been independently recomputed while assembling this repository; follow [`docs/REPRODUCIBILITY.md`](docs/REPRODUCIBILITY.md) to reproduce or audit them.
+| Model specification | Value |
+| --- | --- |
+| Architecture | Residual 3D Attention U-Net |
+| Trainable parameters | 10,545,967 |
+| Input modalities | T1, T1CE, T2, FLAIR |
+| Patch shape (D, H, W) | 96 × 128 × 128 |
+| Output | One whole-tumour logit channel |
+| Activation / threshold | Sigmoid / 0.65 |
+| Sliding-window overlap | 50% |
+| Deployment | ONNX opset 18, CPU inference |
 
-## Quick start: clinical workstation on Windows
+## Reported results
 
-Requirements: Python 3.11 or newer, Node.js 22 LTS, and a modern web browser. The setup script installs dependencies and builds the frontend. An NVIDIA GPU is not required.
+Results recorded in the supplied experiment notebook and model metadata on **155 held-out test cases**:
+
+| Metric | Value |
+| --- | ---: |
+| **Dice similarity coefficient** | **93.48%** |
+| Dice 95% confidence interval | 92.50–94.37% |
+| Intersection over Union | 88.23% |
+| Sensitivity | 94.27% |
+| Specificity | 99.88% |
+| Best validation Dice | 91.54% |
+
+These are segmentation performance metrics, not diagnostic accuracy. They have not been independently recomputed during the repository update. See the [model card](workstation/MODEL_CARD.md) and [reproducibility guide](docs/REPRODUCIBILITY.md).
+
+## Getting started
+
+### Run the workstation (Windows)
+
+Requirements: Python 3.11 or newer, Node.js 22 LTS, and a modern browser. No NVIDIA GPU is required for inference.
 
 ```powershell
-cd workstation
+git clone https://github.com/mohamedrajap22/neurovista-3d-brain-tumor-segmentation.git
+cd neurovista-3d-brain-tumor-segmentation/workstation
 .\setup_windows.bat
 .\start_windows.bat
 ```
 
-Open `http://127.0.0.1:8000` if the browser does not open automatically.
+Run setup until the Professional V5 frontend build completes. Open **http://127.0.0.1:8000**. Use the login page's local demonstration access. See the [workstation guide](workstation/README.md) and [V5 change notes](workstation/PROFESSIONAL_V5_CHANGES.md).
 
-Demo accounts are intended only for a local presentation:
+### Train or evaluate the model
 
-| Role | Email | Password |
-|---|---|---|
-| Radiologist | `radiologist@neurovista.local` | `Radio123!` |
-| Doctor / Surgeon | `doctor@neurovista.local` | `Doctor123!` |
-| Researcher / Student | `researcher@neurovista.local` | `Research123!` |
-| Administrator | `admin@neurovista.local` | `Admin123!` |
+1. Open the [training notebook](training/notebooks/Brain_Tumor_3D_Attention_UNet_BraTS2021_A100.ipynb) in Google Colab.
+2. Select an A100 runtime and obtain authorized access to BraTS 2021 and MSD Task01.
+3. Follow the notebook setup and supply any credentials through its hidden prompt.
+4. Use persistent storage for checkpoints and follow the [training guide](training/README.md).
 
-Change the seed credentials and `NEUROVISTA_SECRET_KEY` before using the application outside a local demonstration. Do not upload identifiable patient data.
+The [original experiment notebook](notebooks/G_project.ipynb) preserves the working experiment record, including recovery and troubleshooting cells.
 
-## Quick start: training in Google Colab
+### Run automated checks
 
-1. Open [`training/notebooks/Brain_Tumor_3D_Attention_UNet_BraTS2021_A100.ipynb`](training/notebooks/Brain_Tumor_3D_Attention_UNet_BraTS2021_A100.ipynb) in Colab.
-2. Select an A100 runtime for the supplied training configuration.
-3. Provide the Kaggle API token only through the notebook's hidden prompt.
-4. Mount Google Drive so checkpoints survive runtime interruptions.
-5. Run the cells in order.
+From the repository root, with the relevant dependencies installed:
 
-The longer [`notebooks/G_project.ipynb`](notebooks/G_project.ipynb) is retained as the complete working experiment record. It includes recovery and troubleshooting cells and is therefore less suitable as a first-run tutorial.
-
-## Repository policy
-
-- Source code, documentation, the deployment metadata and the 40 MB ONNX model are included.
-- BraTS/MSD datasets, NIfTI/DICOM inputs, SQLite data, checkpoints and exported case results are excluded.
-- No Kaggle token or other private credential is stored in the repository.
-- Uploaded MRI modalities must already be aligned; the workstation validates geometry but does not perform registration.
-- The current model segments whole tumour only and does not separately classify enhancing tumour, tumour core or oedema.
-
-## Testing
-
-Training package:
-
-```bash
+```powershell
 cd training
-PYTHONPATH=. python -m pytest -q
-```
-
-Workstation backend:
-
-```bash
-cd workstation
-python -m pytest backend/tests -q
-```
-
-Frontend:
-
-```bash
-cd workstation/frontend
+python -m pytest -q
+cd ../workstation/backend
+python -m pytest tests -q
+cd ../frontend
 npm ci
 npm run build
 ```
 
-See the component READMEs for detailed commands:
+The checks above are reproduction instructions; the software has not been retested as part of this documentation update.
 
-- [`training/README.md`](training/README.md)
-- [`workstation/README.md`](workstation/README.md)
-- [`workstation/MODEL_CARD.md`](workstation/MODEL_CARD.md)
-- [`workstation/API.md`](workstation/API.md)
+## Repository structure
+
+```text
+NeuroVista/
+├── training/       # Data pipeline, model, evaluation, configs and tests
+├── notebooks/      # Original experiment record
+├── workstation/
+│   ├── backend/    # FastAPI, ONNX inference, SQLite and tests
+│   ├── frontend/   # React, TypeScript and Three.js
+│   └── *.bat       # Windows setup and launch scripts
+└── docs/           # Dataset and reproducibility guidance
+```
+
+## Documentation
+
+| Guide | Purpose |
+| --- | --- |
+| [Workstation README](workstation/README.md) | Local installation and operation |
+| [V5 change notes](workstation/PROFESSIONAL_V5_CHANGES.md) | Final interface changes |
+| [Training README](training/README.md) | Research pipeline and training |
+| [Model card](workstation/MODEL_CARD.md) | Model specification and evaluation |
+| [API reference](workstation/API.md) | Backend endpoints |
+| [Datasets](docs/DATASETS.md) | Dataset access and preparation |
+| [Reproducibility](docs/REPRODUCIBILITY.md) | Evaluation and export guidance |
+
+## Scope and limitations
+
+- Whole-tumour binary segmentation only; no tumour subtype classification.
+- MRI modalities must already be aligned; registration is not performed by the workstation.
+- External clinical validation is not established. No patient-specific accuracy can be reported without a reference mask.
+- Use only authorized, de-identified research data. Do not expose the local demonstration server publicly; change default credentials and secret keys for any non-demo use.
+- Dataset redistribution and reuse are subject to the original providers' terms. No new software license is asserted here.
+
+## Graduation submission
+
+Version **v1.0** is the complete software submission. The report is submitted independently.
+
+**NeuroVista** · Educational and research use only.
