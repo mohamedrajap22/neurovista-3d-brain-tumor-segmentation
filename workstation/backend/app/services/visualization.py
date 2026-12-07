@@ -299,24 +299,57 @@ def save_preview(display_data_path: Path, destination: Path, axial_index: int) -
     image.save(destination, format="PNG", optimize=True)
 
 
-def _mesh_payload(mask: np.ndarray, spacing_dhw: tuple[float, float, float], step_size: int, max_faces: int) -> dict[str, object] | None:
+def _mesh_payload(
+    mask: np.ndarray,
+    spacing_dhw: tuple[float, float, float],
+    step_size: int,
+    max_faces: int,
+    sigma: float = 0.7,
+) -> dict[str, object] | None:
+    """Build a *visual-only* smooth isosurface from real patient voxels.
+
+    Never discard every Nth face: doing so leaves open holes in anatomy.
+    Instead reduce the sampling resolution progressively, preserving a closed
+    surface and physical dimensions. The original predicted NIfTI mask is
+    untouched, so this step does not change tumour measurements or metrics.
+    """
     if not np.any(mask):
         return None
-    vertices, faces, _, _ = measure.marching_cubes(
-        mask.astype(np.float32),
-        level=0.5,
-        spacing=spacing_dhw,
-        step_size=max(1, step_size),
-        allow_degenerate=False,
-    )
-    if len(faces) > max_faces:
-        stride = int(np.ceil(len(faces) / max_faces))
-        faces = faces[::stride]
-    xyz = np.stack([vertices[:, 2], vertices[:, 1], vertices[:, 0]], axis=1)
-    return {
-        "vertices": np.round(xyz, 3).tolist(),
-        "faces": faces.astype(np.int32).tolist(),
-    }
+
+    spacing = np.asarray(spacing_dhw, dtype=np.float64)
+    data = mask.astype(np.float32, copy=False)
+    # A slight blur removes cubical voxel stair-stepping without inventing anatomy.
+    data = ndimage.gaussian_filter(data, sigma=sigma)
+    if data.max() <= 0.5:
+        return None
+
+    for resolution in (1.0, 0.82, 0.68, 0.55, 0.44):
+        if resolution < 1.0:
+            sampled = ndimage.zoom(data, resolution, order=1, prefilter=False)
+            effective_spacing = spacing * (np.array(data.shape) - 1) / np.maximum(np.array(sampled.shape) - 1, 1)
+        else:
+            sampled = data
+            effective_spacing = spacing
+
+        # Give marching cubes a zero boundary so surfaces are always enclosed.
+        padded = np.pad(sampled, 1, mode='constant', constant_values=0.0)
+        vertices, faces, _, _ = measure.marching_cubes(
+            padded,
+            level=0.5,
+            spacing=tuple(float(v) for v in effective_spacing),
+            step_size=max(1, step_size),
+            allow_degenerate=False,
+        )
+        # Undo the padding in physical millimetres.
+        vertices -= effective_spacing
+        if len(faces) <= max_faces or resolution == 0.44:
+            xyz = np.stack([vertices[:, 2], vertices[:, 1], vertices[:, 0]], axis=1)
+            return {
+                'vertices': np.round(xyz, 3).tolist(),
+                'faces': faces.astype(np.int32).tolist(),
+            }
+
+    return None
 
 
 def build_mesh_json(
@@ -327,12 +360,18 @@ def build_mesh_json(
 ) -> dict[str, object]:
     spacing = spacing_dhw or (1.0, 1.0, 1.0)
     brain_mask = np.any(np.isfinite(image_cdhw) & (image_cdhw != 0), axis=0)
-    brain_mask = ndimage.binary_closing(brain_mask, iterations=2)
+    brain_mask = ndimage.binary_closing(brain_mask, iterations=1)
     brain_mask = ndimage.binary_fill_holes(brain_mask)
+    # Remove isolated MRI non-zero speckles before rendering the outer surface.
+    labels, count = ndimage.label(brain_mask)
+    if count > 1:
+        sizes = np.bincount(labels.ravel())
+        sizes[0] = 0
+        brain_mask = labels == int(np.argmax(sizes))
     payload = {
         "units": "mm" if spacing_dhw else "voxel",
-        "brain": _mesh_payload(brain_mask, spacing, step_size=4, max_faces=35000),
-        "tumour": _mesh_payload(tumour_mask, spacing, step_size=1, max_faces=50000),
+        "brain": _mesh_payload(brain_mask, spacing, step_size=1, max_faces=95000, sigma=0.68),
+        "tumour": _mesh_payload(tumour_mask, spacing, step_size=1, max_faces=60000, sigma=0.65),
     }
     destination.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     return {

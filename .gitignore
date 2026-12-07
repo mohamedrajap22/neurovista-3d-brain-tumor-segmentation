@@ -49,7 +49,5 @@ Thumbs.db
 .env.*
 !.env.example
 
-# The production frontend is intentionally included so the workstation can
-# run immediately after installing Python dependencies.
-!workstation/frontend/dist/
-!workstation/frontend/dist/**
+# Generated frontend: rebuilt by setup_windows.bat or npm run build.
+workstation/frontend/dist/

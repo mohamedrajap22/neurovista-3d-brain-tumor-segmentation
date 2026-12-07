@@ -125,9 +125,10 @@ void main() {
         maximumIntensity = max(maximumIntensity, intensity);
         maximumTumour = max(maximumTumour, tumour);
       } else {
-        float tissue = smoothstep(0.025, 1.0, intensity);
-        float tissueAlpha = pow(tissue, 1.45) * uTissueOpacity * 0.055;
-        vec3 sampleColor = vec3(pow(intensity, 0.88));
+        float tissue = smoothstep(0.09, 0.93, intensity);
+        float tissueAlpha = pow(tissue, 1.38) * uTissueOpacity * 0.042;
+        vec3 neutralMRI = vec3(pow(intensity, 0.97));
+        vec3 sampleColor = mix(neutralMRI * vec3(0.91, 0.95, 0.98), neutralMRI, 0.65);
         float sampleAlpha = tissueAlpha;
 
         if (uMode == 3) {
@@ -136,9 +137,9 @@ void main() {
         }
 
         if ((uMode == 0 || uMode == 3) && tumour > 0.5) {
-          vec3 tumourColor = mix(vec3(intensity), vec3(1.0, 0.16, 0.18), 0.84);
+          vec3 tumourColor = mix(vec3(intensity), vec3(0.89, 0.24, 0.28), 0.78);
           sampleColor = tumourColor;
-          sampleAlpha = max(sampleAlpha, uTumourOpacity * 0.12);
+          sampleAlpha = max(sampleAlpha, uTumourOpacity * 0.102);
         }
 
         sampleAlpha *= (1.0 - accumulated.a);
@@ -223,7 +224,7 @@ function VolumeCanvas({
     const controls = controlsRef.current;
     if (!camera || !controls) return;
     camera.position.set(1.45, 1.0, 1.7);
-    camera.zoom = 1;
+    camera.zoom = 1.45;
     camera.updateProjectionMatrix();
     controls.target.set(0, 0, 0);
     controls.update();
@@ -247,7 +248,7 @@ function VolumeCanvas({
       powerPreference: 'low-power',
     });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.35));
-    renderer.setClearColor(0x030b12, 1);
+    renderer.setClearColor(0x030a10, 1);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     container.appendChild(renderer.domElement);
 
@@ -262,6 +263,8 @@ function VolumeCanvas({
     const scene = new THREE.Scene();
     const camera = new THREE.OrthographicCamera(-1.5, 1.5, 1.5, -1.5, 0.01, 100);
     camera.position.set(1.45, 1.0, 1.7);
+    camera.zoom = 1.45;
+    camera.updateProjectionMatrix();
     cameraRef.current = camera;
 
     const controls = new OrbitControls(camera, renderer.domElement);
@@ -270,8 +273,8 @@ function VolumeCanvas({
     controls.enablePan = false;
     controls.autoRotate = autoRotate;
     controls.autoRotateSpeed = 0.65;
-    controls.minZoom = 0.7;
-    controls.maxZoom = 3.0;
+    controls.minZoom = 0.6;
+    controls.maxZoom = 4.0;
     controlsRef.current = controls;
 
     const mriTexture = createVolumeTexture(textures.mri, width, height, depth, true);
@@ -314,7 +317,7 @@ function VolumeCanvas({
       const heightPx = Math.max(container.clientHeight, 1);
       renderer.setSize(widthPx, heightPx, false);
       const aspect = widthPx / heightPx;
-      const viewHeight = 1.25;
+      const viewHeight = 0.62; // More focused anatomical field of view; scroll-wheel can still zoom out.
       camera.left = -viewHeight * aspect;
       camera.right = viewHeight * aspect;
       camera.top = viewHeight;
@@ -360,7 +363,7 @@ function VolumeCanvas({
 export function VolumeViewer({ caseId, modality }: { caseId: string; modality: Modality }) {
   const [textures, setTextures] = useState<VolumeTextures | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [mode, setMode] = useState<VolumeMode>('overlay');
+  const [mode, setMode] = useState<VolumeMode>('surface');
   const [fullscreen, setFullscreen] = useState(false);
   const [windowCenter, setWindowCenter] = useState(0.48);
   const [windowWidth, setWindowWidth] = useState(0.92);
@@ -407,14 +410,14 @@ export function VolumeViewer({ caseId, modality }: { caseId: string; modality: M
   return (
     <div className={fullscreen ? 'volume-shell mesh-fullscreen' : 'volume-shell'}>
       <div className="viewer-toolbar volume-toolbar">
-        <div><Scan size={17} /><span>Interactive 3D MRI volume</span></div>
+        <div><Scan size={17} /><span>Patient-specific 3D anatomy</span></div>
         <div className="volume-toolbar-actions">
           <div className="mini-tabs volume-mode-tabs">
             <button className={mode === 'overlay' ? 'active' : ''} onClick={() => setMode('overlay')}>MRI + tumour</button>
             <button className={mode === 'mri' ? 'active' : ''} onClick={() => setMode('mri')}>MRI only</button>
             <button className={mode === 'mip' ? 'active' : ''} onClick={() => setMode('mip')}>MIP</button>
             <button className={mode === 'tumour' ? 'active' : ''} onClick={() => setMode('tumour')}>Tumour</button>
-            <button className={mode === 'surface' ? 'active' : ''} onClick={() => setMode('surface')}><Box size={13} /> Surface</button>
+            <button className={mode === 'surface' ? 'active' : ''} onClick={() => setMode('surface')}><Box size={13} /> Anatomy surface</button>
           </div>
           <button className="icon-button" onClick={() => setAutoRotate((value) => !value)} title="Toggle auto rotation">
             {autoRotate ? <Pause size={17} /> : <Play size={17} />}
@@ -453,7 +456,7 @@ export function VolumeViewer({ caseId, modality }: { caseId: string; modality: M
               <div className="volume-legend">
                 <span><i className="legend-mri" /> {modality} MRI volume</span>
                 {(mode === 'overlay' || mode === 'tumour' || mode === 'mip') && <span><i className="legend-tumour" /> Predicted tumour overlay</span>}
-                <small>{textures.metadata.shape_dhw.join(' × ')} voxels · display-only rendering</small>
+                <small>{textures.metadata.shape_dhw.join(' × ')} voxels · derived from uploaded MRI</small>
               </div>
             )}
           </div>

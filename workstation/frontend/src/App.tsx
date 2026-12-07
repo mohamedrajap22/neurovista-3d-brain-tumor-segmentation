@@ -18,7 +18,7 @@ export default function App() {
   const { user, ready, signOut } = useAuth();
 
   if (!ready) {
-    return <div className="app-loading"><LoaderCircle className="spin" size={38} /><strong>Starting NeuroVista 3D</strong><span>Restoring the secure session…</span></div>;
+    return <div className="app-loading"><LoaderCircle className="spin" size={38} /><strong>Starting NeuroVista</strong><span>Getting things ready…</span></div>;
   }
 
   if (!user) return <LoginPage />;
@@ -129,7 +129,6 @@ function AuthenticatedApplication({ user, onSignOut }: { user: User; onSignOut: 
     page = (
       <CaseResult
         record={selected}
-        user={user}
         canReview={user.role !== 'researcher_student'}
         onBack={() => { setSelected(null); setView('history'); void refreshCases(); }}
         onUpdated={updated}
@@ -152,7 +151,7 @@ function AuthenticatedApplication({ user, onSignOut }: { user: User; onSignOut: 
   }
 
   if (loading) {
-    return <div className="app-loading"><LoaderCircle className="spin" size={38} /><strong>Opening your workspace</strong><span>Loading the model contract and role-visible cases…</span></div>;
+    return <div className="app-loading"><LoaderCircle className="spin" size={38} /><strong>Opening NeuroVista</strong><span>Loading your studies…</span></div>;
   }
 
   return (

@@ -10,7 +10,7 @@ An end-to-end graduation project for **binary whole-tumour segmentation from mul
 
 Under **Assets**, select `Graduation_project_Source_Code.zip` (approximately 383 MB). This is the submitted full software archive, including the website, training source code, original experiment notebook, trained ONNX model and PyTorch checkpoint. The automatically generated GitHub source archives are repository snapshots, not the full submission package.
 
-For assessment and reproduction, use the attached software ZIP as the authoritative final package. The source tree below is provided for browsing; its exact correspondence to the final archive has not yet been verified. Extract the archive, then follow the installation instructions in the website and training packages. The graduation report is submitted separately and is not included here.
+For assessment and reproduction, use the attached software ZIP as the authoritative final package. The training, workstation and original notebook files have been synchronized with the final archive and verified byte-for-byte (101 files). Installed dependencies, local databases, generated frontend builds and the large PyTorch checkpoint are excluded from the source tree. The complete archive remains available as a Release asset. Extract the archive, then follow the installation instructions in the website and training packages. The graduation report is submitted separately and is not included here.
 
 ## Project components
 
@@ -61,7 +61,7 @@ These values are preserved from the submitted experiment artifacts. They have no
 
 ## Quick start: clinical workstation on Windows
 
-Requirements: Python 3.11 or newer and a modern web browser. An NVIDIA GPU is not required.
+Requirements: Python 3.11 or newer, Node.js 22 LTS, and a modern web browser. The setup script installs dependencies and builds the frontend. An NVIDIA GPU is not required.
 
 ```powershell
 cd workstation

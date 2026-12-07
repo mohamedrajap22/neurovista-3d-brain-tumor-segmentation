@@ -1,24 +1,18 @@
 import {
-  Brain,
-  Eye,
-  EyeOff,
-  LockKeyhole,
-  LogIn,
-  Microscope,
-  ScanLine,
-  Stethoscope,
-  UserCog,
+  ArrowRight, BrainCircuit, Eye, EyeOff, LockKeyhole, ScanLine,
+  Stethoscope, Microscope, UserCog, CheckCircle2,
 } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useAuth } from '../auth/AuthContext';
 import type { Role } from '../types';
 import { ROLE_LABELS } from '../types';
+import { ThemeToggle } from './ThemeToggle';
 
 const DEMO_ACCOUNTS: Array<{
   role: Role;
   email: string;
   password: string;
-  icon: typeof UserCog;
+  icon: typeof ScanLine;
 }> = [
   { role: 'radiologist', email: 'radiologist@neurovista.local', password: 'Radio123!', icon: ScanLine },
   { role: 'doctor_surgeon', email: 'doctor@neurovista.local', password: 'Doctor123!', icon: Stethoscope },
@@ -28,20 +22,22 @@ const DEMO_ACCOUNTS: Array<{
 
 export function LoginPage() {
   const { signIn } = useAuth();
-  const [email, setEmail] = useState('radiologist@neurovista.local');
-  const [password, setPassword] = useState('Radio123!');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedDemo, setSelectedDemo] = useState<Role | null>(null);
 
   const submit = async (event: FormEvent) => {
     event.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
       await signIn(email.trim(), password);
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : 'Sign in failed.');
+      setError(cause instanceof Error ? cause.message : 'Sign in failed. Please check your details.');
     } finally {
       setLoading(false);
     }
@@ -50,73 +46,106 @@ export function LoginPage() {
   const chooseDemo = (account: (typeof DEMO_ACCOUNTS)[number]) => {
     setEmail(account.email);
     setPassword(account.password);
+    setSelectedDemo(account.role);
     setError(null);
   };
 
   return (
-    <main className="professional-login-page">
-      <section className="professional-login-visual">
-        <div className="professional-login-brand">
-          <span><Brain size={29} /></span>
-          <div><strong>NeuroVista</strong><small>Imaging Workstation</small></div>
+    <main className="nv-login-page">
+      <section className="nv-login-intro" aria-label="About NeuroVista">
+        <div className="nv-login-brand">
+          <span className="nv-brand-icon"><BrainCircuit size={23} strokeWidth={1.8} /></span>
+          <div><strong>NeuroVista</strong><small>IMAGING WORKSTATION</small></div>
         </div>
-        <div className="professional-login-copy">
-          <p>Multimodal MRI review</p>
-          <h1>Brain tumour segmentation in one focused workspace.</h1>
-          <span>Upload aligned T1, T1CE, T2 and FLAIR volumes, inspect the predicted region in three planes, and review the interactive 3D reconstruction.</span>
+
+        <div className="nv-login-intro-content">
+          <div className="nv-login-eyebrow"><span className="nv-login-dot" /> RESEARCH WORKSPACE</div>
+          <h1>Brain MRI analysis,<br />all in one place.</h1>
+          <p>Review MRI studies, inspect predicted tumour regions, and document your findings in a clear, focused workspace.</p>
+
+          <div className="nv-login-capabilities" aria-label="Workstation capabilities">
+            <div><CheckCircle2 size={18} /> <span>MRI review in 2D and 3D</span></div>
+            <div><CheckCircle2 size={18} /> <span>Segmentation with your trained model</span></div>
+            <div><CheckCircle2 size={18} /> <span>Case notes and downloadable reports</span></div>
+          </div>
         </div>
-        <div className="login-volume-art" aria-hidden="true">
-          <Brain size={180} strokeWidth={0.55} />
-          <i />
-        </div>
+
+        <p className="nv-login-intro-footer">NeuroVista V5 · Local research edition</p>
       </section>
 
-      <section className="professional-login-form-side">
-        <div className="professional-login-card">
-          <div className="professional-login-heading">
-            <span><LockKeyhole size={20} /></span>
-            <div><p>Secure access</p><h2>Sign in</h2></div>
+      <section className="nv-login-right" aria-label="Sign in">
+        <header className="nv-login-right-header"><ThemeToggle /></header>
+        <div className="nv-login-form-wrap">
+          <div className="nv-login-form-head">
+            <span className="nv-login-lock"><LockKeyhole size={20} /></span>
+            <h2>Sign in</h2>
+            <p>Welcome back. Enter your account details to continue.</p>
           </div>
 
-          <form onSubmit={submit} className="login-form">
-            <label className="field">
-              <span>Email address</span>
-              <input type="email" autoComplete="username" required value={email} onChange={(event) => setEmail(event.target.value)} />
-            </label>
-            <label className="field">
-              <span>Password</span>
-              <div className="password-field">
-                <input type={showPassword ? 'text' : 'password'} autoComplete="current-password" required minLength={8} value={password} onChange={(event) => setPassword(event.target.value)} />
-                <button type="button" onClick={() => setShowPassword((value) => !value)} aria-label={showPassword ? 'Hide password' : 'Show password'}>
-                  {showPassword ? <EyeOff size={17} /> : <Eye size={17} />}
-                </button>
-              </div>
-            </label>
-            {error && <div className="login-error">{error}</div>}
-            <button className="button primary large login-submit" disabled={loading} type="submit">
-              <LogIn size={18} /> {loading ? 'Signing in…' : 'Sign in'}
+          <form className="nv-login-form" onSubmit={submit}>
+            <label htmlFor="nv-email">Email address</label>
+            <input
+              id="nv-email"
+              type="email"
+              autoComplete="username"
+              autoFocus
+              required
+              placeholder="name@workstation.local"
+              value={email}
+              onChange={(event) => { setEmail(event.target.value); setSelectedDemo(null); }}
+            />
+
+            <label htmlFor="nv-password">Password</label>
+            <div className="nv-password-wrap">
+              <input
+                id="nv-password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="current-password"
+                minLength={8}
+                required
+                placeholder="Enter your password"
+                value={password}
+                onChange={(event) => { setPassword(event.target.value); setSelectedDemo(null); }}
+              />
+              <button
+                type="button"
+                className="nv-password-toggle"
+                onClick={() => setShowPassword((value) => !value)}
+                aria-label={showPassword ? 'Hide password' : 'Show password'}
+              >{showPassword ? <EyeOff size={18} /> : <Eye size={18} />}</button>
+            </div>
+
+            {error && <div className="nv-login-error" role="alert">{error}</div>}
+            <button className="nv-login-submit" type="submit" disabled={loading}>
+              <span>{loading ? 'Signing in…' : 'Continue to workstation'}</span>
+              <ArrowRight size={18} aria-hidden="true" />
             </button>
           </form>
 
-          <div className="demo-divider"><span>Demo accounts</span></div>
-          <div className="professional-account-grid">
-            {DEMO_ACCOUNTS.map((account) => {
-              const Icon = account.icon;
-              return (
-                <button
-                  key={account.role}
-                  type="button"
-                  className={email === account.email ? 'professional-account selected' : 'professional-account'}
-                  onClick={() => chooseDemo(account)}
-                >
-                  <Icon size={17} />
-                  <span>{ROLE_LABELS[account.role]}</span>
-                </button>
-              );
-            })}
-          </div>
+          <details className="nv-demo-access">
+            <summary>Use a demo account</summary>
+            <p>For testing only. Select a role to fill in the demo credentials.</p>
+            <div className="nv-demo-grid">
+              {DEMO_ACCOUNTS.map((account) => {
+                const Icon = account.icon;
+                return (
+                  <button
+                    key={account.role}
+                    type="button"
+                    className={selectedDemo === account.role ? 'nv-demo-role selected' : 'nv-demo-role'}
+                    onClick={() => chooseDemo(account)}
+                    aria-pressed={selectedDemo === account.role}
+                  >
+                    <Icon size={17} />
+                    <span>{ROLE_LABELS[account.role]}</span>
+                    {selectedDemo === account.role && <CheckCircle2 size={15} className="nv-demo-selected" />}
+                  </button>
+                );
+              })}
+            </div>
+          </details>
         </div>
-        <p className="professional-login-footnote">Access is controlled by user role and recorded in the audit log.</p>
+        <footer className="nv-login-right-footer">For research and education only · Not intended for clinical diagnosis</footer>
       </section>
     </main>
   );

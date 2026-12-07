@@ -21,15 +21,15 @@ type InputType = 'nifti' | 'image-stack' | 'dicom';
 type Modality = 't1' | 't1ce' | 't2' | 'flair';
 
 const modalityLabels: Record<Modality, { title: string; description: string }> = {
-  t1: { title: 'T1', description: 'Anatomical T1-weighted volume' },
-  t1ce: { title: 'T1CE', description: 'Contrast-enhanced T1 volume' },
-  t2: { title: 'T2', description: 'T2-weighted volume' },
-  flair: { title: 'FLAIR', description: 'Fluid-attenuated volume' },
+  t1: { title: 'T1', description: 'T1 scan' },
+  t1ce: { title: 'T1CE', description: 'Contrast-enhanced scan' },
+  t2: { title: 'T2', description: 'T2 scan' },
+  flair: { title: 'FLAIR', description: 'FLAIR scan' },
 };
 
 export function UploadPanel({ onCreated }: Props) {
   const [inputType, setInputType] = useState<InputType>('nifti');
-  const [label, setLabel] = useState('Anonymous MRI case');
+  const [label, setLabel] = useState('MRI case');
   const [profile, setProfile] = useState<'standard' | 'fast-preview'>('standard');
   const [files, setFiles] = useState<Partial<Record<Modality, File>>>({});
   const [groundTruth, setGroundTruth] = useState<File | null>(null);
@@ -57,7 +57,7 @@ export function UploadPanel({ onCreated }: Props) {
     setError(null);
     try {
       const form = new FormData();
-      form.append('case_label', label.trim() || 'Anonymous MRI case');
+      form.append('case_label', label.trim() || 'MRI case');
       form.append('input_type', inputType);
       form.append('inference_profile', profile);
       (Object.keys(modalityLabels) as Modality[]).forEach((name) => form.append(name, files[name]!));
@@ -73,51 +73,48 @@ export function UploadPanel({ onCreated }: Props) {
 
   const accepted = inputType === 'nifti' ? '.nii,.nii.gz' : '.zip';
   const uploadHint = inputType === 'nifti'
-    ? 'One aligned 3D NIfTI file per modality.'
+    ? 'Choose one NIfTI file for each scan.'
     : inputType === 'dicom'
-      ? 'One ZIP archive containing one DICOM series per modality.'
-      : 'One ZIP archive of naturally named PNG/JPG/TIFF slices per modality.';
+      ? 'Choose one DICOM ZIP for each scan.'
+      : 'Choose one ZIP of image slices for each scan.';
 
   return (
     <div className="page-stack">
       <section className="page-heading">
         <div>
-          <p className="section-kicker"><ScanLine size={17} /> New MRI analysis</p>
-          <h2>Upload an anonymised four-modality MRI case</h2>
-          <p>The model expects the exact channel order T1, T1CE, T2 and FLAIR.</p>
+          <h2>Start a new MRI analysis</h2>
+          <p>Add the four scans below. We’ll check them before analysis.</p>
         </div>
       </section>
 
       <section className="panel upload-panel">
         <div className="form-section">
           <div className="form-section-title">
-            <span>1</span>
-            <div><h3>Case details</h3><p>Use a technical case code, not a patient name.</p></div>
+            <div><h3>Study details</h3><p>Use a case ID, not a patient name.</p></div>
           </div>
           <div className="form-grid two">
             <label className="field">
-              <span>Anonymous case label</span>
+              <span>Case name</span>
               <input value={label} onChange={(event) => setLabel(event.target.value)} maxLength={100} />
             </label>
             <label className="field">
-              <span>Inference profile</span>
+              <span>Processing mode</span>
               <select value={profile} onChange={(event) => setProfile(event.target.value as typeof profile)}>
-                <option value="standard">Standard · 50% overlap (model contract)</option>
-                <option value="fast-preview">Fast preview · no overlap</option>
+                <option value="standard">Standard (recommended)</option>
+                <option value="fast-preview">Quick preview</option>
               </select>
             </label>
           </div>
           {profile === 'fast-preview' && (
             <div className="inline-warning">
-              <AlertTriangle size={18} /> Fast preview reduces processing time but does not follow the locked 50% overlap used for final output.
+              <AlertTriangle size={18} /> Quick preview is faster but may reduce segmentation quality.
             </div>
           )}
         </div>
 
         <div className="form-section">
           <div className="form-section-title">
-            <span>2</span>
-            <div><h3>Input format</h3><p>Select the source format used for all four modalities.</p></div>
+            <div><h3>File format</h3></div>
           </div>
           <div className="segmented-control format-control">
             <button className={inputType === 'nifti' ? 'active' : ''} onClick={() => changeInputType('nifti')}>
@@ -135,11 +132,10 @@ export function UploadPanel({ onCreated }: Props) {
 
         <div className="form-section">
           <div className="form-section-title">
-            <span>3</span>
-            <div><h3>Four registered modalities</h3><p>Shapes and medical geometry must match.</p></div>
+            <div><h3>Upload four scans</h3></div>
           </div>
           <div className="modality-grid">
-            {(Object.keys(modalityLabels) as Modality[]).map((name, index) => (
+            {(Object.keys(modalityLabels) as Modality[]).map((name) => (
               <label className={`file-card ${files[name] ? 'has-file' : ''}`} key={name}>
                 <input
                   type="file"
@@ -150,7 +146,7 @@ export function UploadPanel({ onCreated }: Props) {
                   }}
                 />
                 <div className="file-card-head">
-                  <span className="modality-number">0{index + 1}</span>
+
                   {files[name] ? <CheckCircle2 size={20} /> : <FileUp size={20} />}
                 </div>
                 <strong>{modalityLabels[name].title}</strong>
@@ -162,25 +158,20 @@ export function UploadPanel({ onCreated }: Props) {
         </div>
 
         {inputType === 'nifti' && (
-          <div className="form-section optional-section">
-            <div className="form-section-title">
-              <span>4</span>
-              <div>
-                <h3>Optional ground-truth mask</h3>
-                <p>Upload an independent label only when you need per-case Dice, IoU, sensitivity and specificity.</p>
-              </div>
-            </div>
+          <details className="form-section optional-section refined-details">
+            <summary>Add a reference mask (optional)</summary>
+            <p>Only needed to measure prediction accuracy for this case.</p>
             <label className="ground-truth-upload">
               <input type="file" accept=".nii,.nii.gz" onChange={(event) => setGroundTruth(event.target.files?.[0] || null)} />
               <FileUp size={20} />
-              <div><strong>{groundTruth?.name || 'Choose ground-truth NIfTI'}</strong><span>Non-zero labels will be treated as whole tumour.</span></div>
+              <div><strong>{groundTruth?.name || 'Choose reference NIfTI'}</strong></div>
             </label>
-          </div>
+          </details>
         )}
 
         <div className="privacy-note">
           <LockKeyhole size={20} />
-          <div><strong>Local processing and auditability</strong><p>Files stay in this local installation. The system stores a random case ID, processing stages, model version and exported results.</p></div>
+          <div><strong>Your scans stay on this computer.</strong><p>Use de-identified data only.</p></div>
         </div>
 
         {error && <div className="error-banner"><AlertTriangle size={19} /> {error}</div>}
@@ -188,11 +179,11 @@ export function UploadPanel({ onCreated }: Props) {
         <div className="upload-actions">
           <div className="requirements-summary">
             <span className={complete ? 'complete' : ''}>{complete ? '4/4 modalities selected' : `${Object.keys(files).filter((key) => files[key as Modality]).length}/4 modalities selected`}</span>
-            <small>Large CPU cases can take several minutes.</small>
+            <small>Analysis may take a few minutes on CPU.</small>
           </div>
           <button className="button primary large" disabled={!complete || submitting} onClick={submit}>
             {submitting ? <LoaderCircle className="spin" size={19} /> : <ScanLine size={19} />}
-            {submitting ? 'Uploading case…' : 'Validate and run segmentation'}
+            {submitting ? 'Uploading scans…' : 'Start analysis'}
           </button>
         </div>
       </section>
