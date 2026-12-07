@@ -1,0 +1,93 @@
+name: Synchronize final graduation software
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [.github/workflows/sync-final-software.yml]
+permissions:
+  contents: write
+concurrency:
+  group: final-software-sync
+  cancel-in-progress: false
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Verify archive and synchronize source
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/neurovista-final.zip" "https://github.com/mohamedrajap22/neurovista-3d-brain-tumor-segmentation/releases/download/v1.0/Graduation_project_Source_Code.zip"
+          echo "5a4292fb8b484b60a4d25e4c2fda5423d557bf07db0dafbac2aee44f446bd4a4  $RUNNER_TEMP/neurovista-final.zip" | sha256sum -c -
+          python - <<'PY'
+          import hashlib, io, os, pathlib, zipfile, subprocess
+          root = pathlib.Path.cwd()
+          expected = {}
+          skip = {'node_modules', '.venv', 'venv', '__pycache__', '.pytest_cache', 'dist', '.git', 'data'}
+          def add(dest, data):
+              path = pathlib.PurePosixPath(dest)
+              assert not path.is_absolute() and '..' not in path.parts
+              assert path.parts[0] in {'training', 'workstation', 'notebooks'}
+              expected[dest] = data
+          with zipfile.ZipFile(pathlib.Path(os.environ['RUNNER_TEMP']) / 'neurovista-final.zip') as outer:
+              for name in outer.namelist():
+                  if name.endswith('/G_project.ipynb'):
+                      add('notebooks/G_project.ipynb', outer.read(name))
+                  elif name.endswith('/website.zip') or name.endswith('/brain_tumor_3d_attention_unet_brats2021.zip'):
+                      with zipfile.ZipFile(io.BytesIO(outer.read(name))) as inner:
+                          for item in inner.infolist():
+                              x = item.filename
+                              if item.is_dir() or skip.intersection(x.split('/')):
+                                  continue
+                              if name.endswith('/website.zip'):
+                                  marker = '/NeuroVista_3D_Clinical_Workstation/'
+                                  if marker not in x:
+                                      continue
+                                  dest = 'workstation/' + x.split(marker, 1)[1]
+                              else:
+                                  dest = 'training/' + x.split('/', 1)[1]
+                              add(dest, inner.read(item))
+          assert len(expected) == 101, len(expected)
+          # Do not execute any code from the archive. Stage verified bytes only.
+          for dest, data in expected.items():
+              path = root / dest
+              path.parent.mkdir(parents=True, exist_ok=True)
+              path.write_bytes(data)
+              sha = subprocess.check_output(['git', 'hash-object', '-w', '--no-filters', dest], text=True).strip()
+              old = subprocess.run(['git', 'ls-files', '-s', '--', dest], capture_output=True, text=True).stdout
+              mode = old.split()[0] if old else ('100755' if dest.endswith('.sh') else '100644')
+              subprocess.run(['git', 'update-index', '--add', '--cacheinfo', mode, sha, dest], check=True)
+          # Remove stale production build, absent from the final archive.
+          subprocess.run(['git', 'rm', '-r', '--ignore-unmatch', 'workstation/frontend/dist'], check=True)
+          for dest, data in expected.items():
+              staged = subprocess.check_output(['git', 'show', ':' + dest])
+              assert staged == data, dest
+          print('Verified all 101 selected source/model files against the original ZIP.')
+          PY
+          python - <<'PY'
+          from pathlib import Path
+          p = Path('.gitignore')
+          text = p.read_text()
+          old = '# The production frontend is intentionally included so the workstation can\n# run immediately after installing Python dependencies.\n!workstation/frontend/dist/\n!workstation/frontend/dist/**'
+          new = '# Generated frontend: rebuilt by setup_windows.bat or npm run build.\nworkstation/frontend/dist/'
+          if old in text:
+              p.write_text(text.replace(old, new))
+          p = Path('README.md')
+          text = p.read_text()
+          text = text.replace('The source tree below is provided for browsing; its exact correspondence to the final archive has not yet been verified.', 'The training, workstation and original notebook files have been synchronized with the final archive and verified byte-for-byte (101 files). Installed dependencies, local databases, generated frontend builds and the large PyTorch checkpoint are excluded from the source tree. The complete archive remains available as a Release asset.')
+          text = text.replace('Requirements: Python 3.11 or newer and a modern web browser.', 'Requirements: Python 3.11 or newer, Node.js 22 LTS, and a modern web browser. The setup script installs dependencies and builds the frontend.')
+          p.write_text(text)
+          PY
+          git add .gitignore README.md
+          git diff --cached --stat
+          if git diff --cached --quiet; then
+            echo "Already synchronized."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Synchronize final V5 graduation software from verified v1.0 archive"
+          git push origin HEAD:main
