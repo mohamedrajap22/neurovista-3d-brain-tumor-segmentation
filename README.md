@@ -4,6 +4,14 @@ An end-to-end graduation project for **binary whole-tumour segmentation from mul
 
 > **Research use only:** NeuroVista is an educational prototype. It is not a medical device, does not provide a diagnosis, and must not be used for autonomous clinical decisions.
 
+## Final graduation software — v1.0
+
+**[Download the complete NeuroVista software release](https://github.com/mohamedrajap22/neurovista-3d-brain-tumor-segmentation/releases/tag/v1.0)**
+
+Under **Assets**, select `Graduation_project_Source_Code.zip` (approximately 383 MB). This is the submitted full software archive, including the website, training source code, original experiment notebook, trained ONNX model and PyTorch checkpoint. The automatically generated GitHub source archives are repository snapshots, not the full submission package.
+
+For assessment and reproduction, use the attached software ZIP as the authoritative final package. The source tree below is provided for browsing; its exact correspondence to the final archive has not yet been verified. Extract the archive, then follow the installation instructions in the website and training packages. The graduation report is submitted separately and is not included here.
+
 ## Project components
 
 | Component | Purpose | Main technologies |
