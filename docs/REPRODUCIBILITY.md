@@ -21,6 +21,8 @@ The configuration uses seed `42`, bfloat16 precision, a residual 3D Attention U-
 
 ## Reproduce the reported metrics
 
+Extract `best.pt` from the [complete v1.0 release](RELEASE.md). The [training configuration](../training/configs/a100_brats2021.yaml) expects a prepared manifest and at least 12 GB of GPU memory for evaluation. Confirm that the manifest points to the intended cases and that the checkpoint comes from the verified archive before loading it. The current evaluation script calibrates the threshold on the full validation set, then applies the selected threshold to the held-out test split.
+
 ```bash
 cd training
 python -m src.evaluate \
@@ -53,4 +55,6 @@ The model and metadata are a pair. If preprocessing, channel order, patch size, 
 
 ## Evidence boundaries
 
-The repository preserves reported metrics from the supplied notebook and metadata, but it does not contain the original training checkpoint, prepared dataset manifest, raw evaluation report or per-case metric table. Consequently, the figures can be presented as the results recorded by the project, but complete independent verification requires those additional artifacts and authorized access to the datasets.
+The [experiment record](../notebooks/G_project.ipynb) contains training and validation logs, the resumption from epoch 134 and the held-out evaluation summary. The [validation chart](assets/validation-dice.svg) plots every logged five-epoch measurement from epoch 5 through 190. The first epoch is annotated separately so later changes remain legible. The best validation score of 0.9154 occurred at epoch 75.
+
+The [deployed metadata](../workstation/backend/app/models/model_metadata.json) gives the test count and summary scores. The [evaluation code](../training/src/evaluate.py) estimates a 95% confidence interval for mean Dice using 2,000 bootstrap samples of case scores. The original split manifest, raw test report and per-case table are absent from the release. Verifying the ZIP alone cannot reproduce those measurements. Independent replication requires authorised dataset access and confirmation of the original split.

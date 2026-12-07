@@ -1,0 +1,65 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="375" viewBox="0 0 1280 375" role="img" aria-labelledby="title desc">
+<title id="title">Validation Dice by epoch</title>
+<desc id="desc">The first score was 0.1703 at epoch 1. The chart shows every fifth epoch from 5 to 190. The best validation Dice was 0.9154 at epoch 75.</desc>
+<rect width="1280" height="375" rx="17" fill="#0e2239"/>
+<g font-family="Arial, Helvetica, sans-serif">
+<text x="42" y="49" fill="#f4f9ff" font-size="27" font-weight="bold">Validation Dice</text>
+<text x="1233" y="47" fill="#aecae4" font-size="19" text-anchor="end">Epochs 5–190   ·   First observation at epoch 1: 0.1703</text>
+<path stroke="#30485f" d="M112 301.0h1100"/><text x="86" y="307.0" fill="#b1c9df" font-size="19" text-anchor="end">0.80</text>
+<path stroke="#30485f" d="M112 250.6h1100"/><text x="86" y="256.6" fill="#b1c9df" font-size="19" text-anchor="end">0.83</text>
+<path stroke="#30485f" d="M112 200.2h1100"/><text x="86" y="206.2" fill="#b1c9df" font-size="19" text-anchor="end">0.86</text>
+<path stroke="#30485f" d="M112 149.8h1100"/><text x="86" y="155.8" fill="#b1c9df" font-size="19" text-anchor="end">0.89</text>
+<path stroke="#30485f" d="M112 99.4h1100"/><text x="86" y="105.4" fill="#b1c9df" font-size="19" text-anchor="end">0.92</text>
+<text x="112.0" y="337" fill="#b1c9df" font-size="18" text-anchor="middle">5</text>
+<text x="230.9" y="337" fill="#b1c9df" font-size="18" text-anchor="middle">25</text>
+<text x="379.6" y="337" fill="#b1c9df" font-size="18" text-anchor="middle">50</text>
+<text x="528.2" y="337" fill="#b1c9df" font-size="18" text-anchor="middle">75</text>
+<text x="676.9" y="337" fill="#b1c9df" font-size="18" text-anchor="middle">100</text>
+<text x="825.5" y="337" fill="#b1c9df" font-size="18" text-anchor="middle">125</text>
+<text x="974.2" y="337" fill="#b1c9df" font-size="18" text-anchor="middle">150</text>
+<text x="1122.8" y="337" fill="#b1c9df" font-size="18" text-anchor="middle">175</text>
+<text x="1212.0" y="337" fill="#b1c9df" font-size="18" text-anchor="middle">190</text>
+<polyline points="112.0,271.8 141.7,233.5 171.5,205.9 201.2,176.7 230.9,180.5 260.6,153.8 290.4,148.1 320.1,131.7 349.8,133.8 379.6,128.6 409.3,124.1 439.0,134.8 468.8,123.4 498.5,113.8 528.2,107.1 557.9,119.1 587.7,120.2 617.4,112.5 647.1,116.4 676.9,116.5 706.6,122.1 736.3,114.9 766.1,114.4 795.8,117.7 825.5,118.6 855.2,111.5 885.0,112.5 914.7,112.8 944.4,113.2 974.2,114.9 1003.9,116.4 1033.6,116.2 1063.4,114.4 1093.1,116.4 1122.8,112.8 1152.5,113.0 1182.3,111.5 1212.0,111.5" stroke="#49ddc7" stroke-width="4" stroke-linejoin="round" stroke-linecap="round" fill="none"/>
+<circle cx="112.0" cy="271.8" r="3.8" fill="#8ef3df"/>
+<circle cx="141.7" cy="233.5" r="3.8" fill="#8ef3df"/>
+<circle cx="171.5" cy="205.9" r="3.8" fill="#8ef3df"/>
+<circle cx="201.2" cy="176.7" r="3.8" fill="#8ef3df"/>
+<circle cx="230.9" cy="180.5" r="3.8" fill="#8ef3df"/>
+<circle cx="260.6" cy="153.8" r="3.8" fill="#8ef3df"/>
+<circle cx="290.4" cy="148.1" r="3.8" fill="#8ef3df"/>
+<circle cx="320.1" cy="131.7" r="3.8" fill="#8ef3df"/>
+<circle cx="349.8" cy="133.8" r="3.8" fill="#8ef3df"/>
+<circle cx="379.6" cy="128.6" r="3.8" fill="#8ef3df"/>
+<circle cx="409.3" cy="124.1" r="3.8" fill="#8ef3df"/>
+<circle cx="439.0" cy="134.8" r="3.8" fill="#8ef3df"/>
+<circle cx="468.8" cy="123.4" r="3.8" fill="#8ef3df"/>
+<circle cx="498.5" cy="113.8" r="3.8" fill="#8ef3df"/>
+<circle cx="528.2" cy="107.1" r="3.8" fill="#8ef3df"/>
+<circle cx="557.9" cy="119.1" r="3.8" fill="#8ef3df"/>
+<circle cx="587.7" cy="120.2" r="3.8" fill="#8ef3df"/>
+<circle cx="617.4" cy="112.5" r="3.8" fill="#8ef3df"/>
+<circle cx="647.1" cy="116.4" r="3.8" fill="#8ef3df"/>
+<circle cx="676.9" cy="116.5" r="3.8" fill="#8ef3df"/>
+<circle cx="706.6" cy="122.1" r="3.8" fill="#8ef3df"/>
+<circle cx="736.3" cy="114.9" r="3.8" fill="#8ef3df"/>
+<circle cx="766.1" cy="114.4" r="3.8" fill="#8ef3df"/>
+<circle cx="795.8" cy="117.7" r="3.8" fill="#8ef3df"/>
+<circle cx="825.5" cy="118.6" r="3.8" fill="#8ef3df"/>
+<circle cx="855.2" cy="111.5" r="3.8" fill="#8ef3df"/>
+<circle cx="885.0" cy="112.5" r="3.8" fill="#8ef3df"/>
+<circle cx="914.7" cy="112.8" r="3.8" fill="#8ef3df"/>
+<circle cx="944.4" cy="113.2" r="3.8" fill="#8ef3df"/>
+<circle cx="974.2" cy="114.9" r="3.8" fill="#8ef3df"/>
+<circle cx="1003.9" cy="116.4" r="3.8" fill="#8ef3df"/>
+<circle cx="1033.6" cy="116.2" r="3.8" fill="#8ef3df"/>
+<circle cx="1063.4" cy="114.4" r="3.8" fill="#8ef3df"/>
+<circle cx="1093.1" cy="116.4" r="3.8" fill="#8ef3df"/>
+<circle cx="1122.8" cy="112.8" r="3.8" fill="#8ef3df"/>
+<circle cx="1152.5" cy="113.0" r="3.8" fill="#8ef3df"/>
+<circle cx="1182.3" cy="111.5" r="3.8" fill="#8ef3df"/>
+<circle cx="1212.0" cy="111.5" r="3.8" fill="#8ef3df"/>
+<circle cx="528.2" cy="107.1" r="7" fill="#ffd390" stroke="#0e2239" stroke-width="2"/>
+<path d="M528 117v42h25" stroke="#ffd390" fill="none" stroke-width="2"/>
+<text x="565" y="166" fill="#ffd390" font-size="21" font-weight="bold">Best checkpoint  ·  0.9154 at epoch 75</text>
+</g>
+</svg>
